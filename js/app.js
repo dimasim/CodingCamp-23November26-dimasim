@@ -898,6 +898,9 @@ function attachEventListeners() {
     document.getElementById('budgetInput').classList.remove('invalid');
     document.getElementById('budgetInputError').textContent = '';
   });
+
+  // Clear inline errors on input
+  ['itemName', 'amount', 'category', 'txDate'].forEach((id) => {
     const el = document.getElementById(id);
     el.addEventListener('input', () => {
       el.classList.remove('invalid');
