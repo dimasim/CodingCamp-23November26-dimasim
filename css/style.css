@@ -310,12 +310,14 @@ select {
   align-items: center;
   margin-top: var(--space-xs);
   font-size: 0.72rem;
-  opacity: 0.85;
+  opacity: 1;
+  color: rgba(255,255,255,0.9);
 }
 
 .budget-progress__pct {
-  font-weight: 700;
+  font-weight: 800;
   font-size: var(--font-size-sm);
+  color: #ffffff;
 }
 
 /* Status badge */
@@ -337,22 +339,23 @@ select {
 }
 
 .budget-setter__toggle {
-  color: rgba(255,255,255,0.75);
+  color: #ffffff;
   font-size: var(--font-size-sm);
-  font-weight: 500;
-  background: none;
-  border: none;
+  font-weight: 600;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.4);
   cursor: pointer;
   padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-sm);
-  transition: color var(--transition), background var(--transition);
+  transition: color var(--transition), background var(--transition), border-color var(--transition);
 }
 .budget-setter__toggle:hover {
   color: #fff;
-  background: rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.25);
+  border-color: rgba(255,255,255,0.7);
 }
 .budget-setter__toggle:focus-visible {
-  outline: 2px solid rgba(255,255,255,0.7);
+  outline: 2px solid #fff;
   outline-offset: 2px;
 }
 
@@ -384,18 +387,20 @@ select {
   padding: 0.4rem 0.65rem;
   font-size: var(--font-size-sm);
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(255,255,255,0.3);
-  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.5);
+  background: rgba(0,0,0,0.25);
   color: #fff;
+  font-weight: 600;
 }
-.form-input--sm::placeholder { color: rgba(255,255,255,0.5); }
+.form-input--sm::placeholder { color: rgba(255,255,255,0.75); }
 .form-input--sm:focus {
   outline: none;
-  border-color: rgba(255,255,255,0.7);
-  box-shadow: 0 0 0 2px rgba(255,255,255,0.2);
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.3);
 }
 .form-input--sm.invalid {
   border-color: #fca5a5;
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.3);
 }
 
 /* Small button variants */
@@ -406,17 +411,17 @@ select {
 }
 
 .btn--ghost {
-  background: transparent;
-  color: rgba(255,255,255,0.75);
-  border: 1px solid rgba(255,255,255,0.35);
+  background: rgba(255,255,255,0.15);
+  color: #ffffff;
+  border: 1px solid rgba(255,255,255,0.5);
 }
 .btn--ghost:hover {
-  background: rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.25);
   color: #fff;
-  border-color: rgba(255,255,255,0.6);
+  border-color: rgba(255,255,255,0.8);
 }
 .btn--ghost:focus-visible {
-  outline: 2px solid rgba(255,255,255,0.7);
+  outline: 2px solid #fff;
   outline-offset: 2px;
 }
 
