@@ -75,9 +75,7 @@ function loadFromStorage() {
    3. CATEGORY HELPERS & BADGE UTILITIES
    ============================================================ */
 
-const DEFAULT_CATEGORIES = ['Food', 'Transport', 'Fun'];
-
-/** Warna tetap untuk kategori default dan custom */
+/** Warna tetap untuk kategori default */
 const CATEGORY_COLORS = {
   Food:      '#f59e0b',
   Transport: '#3b82f6',
@@ -88,13 +86,26 @@ const CATEGORY_COLORS = {
 let _customHueSeed = 0;
 
 /**
+ * Pre-seed warna untuk custom categories yang sudah ada di state
+ * (dipanggil setelah loadFromStorage agar warna konsisten antar reload).
+ */
+function seedCategoryColors() {
+  state.categories.forEach((cat) => {
+    if (!CATEGORY_COLORS[cat]) {
+      const hue = (_customHueSeed * 67 + 200) % 360;
+      _customHueSeed++;
+      CATEGORY_COLORS[cat] = `hsl(${hue}, 65%, 50%)`;
+    }
+  });
+}
+
+/**
  * Ambil warna untuk kategori. Custom category dapat warna HSL yang di-cache.
  * @param {string} category
  * @returns {string}
  */
 function getCategoryColor(category) {
   if (CATEGORY_COLORS[category]) return CATEGORY_COLORS[category];
-  // Generate dan cache warna baru untuk kategori custom
   const hue = (_customHueSeed * 67 + 200) % 360;
   _customHueSeed++;
   CATEGORY_COLORS[category] = `hsl(${hue}, 65%, 50%)`;
@@ -165,7 +176,7 @@ function validateForm() {
     setFieldError(amountInput, amountError, '');
   }
 
-  if (!categoryInput.value) {
+  if (!categoryInput.value || categoryInput.value === '__custom__') {
     setFieldError(categoryInput, categoryError, 'Please select a category.');
     valid = false;
   } else {
@@ -528,6 +539,7 @@ function attachEventListeners() {
 
 function init() {
   loadFromStorage();
+  seedCategoryColors(); // restore warna custom category dari storage
   applyTheme();
   renderCategorySelect();
   refreshUI();
