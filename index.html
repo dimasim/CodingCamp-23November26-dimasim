@@ -56,6 +56,23 @@
         <p class="balance__warning" id="budgetWarning" aria-live="polite" hidden></p>
       </section>
 
+      <!-- ---- MONTHLY SUMMARY CARD (Optional #2) ---- -->
+      <section class="card card--summary" aria-label="Monthly summary">
+        <div class="summary__header">
+          <h2 class="card__title">Monthly Summary</h2>
+          <span class="summary__period" id="summaryPeriod">All Months</span>
+        </div>
+        <p class="summary__total" id="summaryTotal" aria-live="polite">$0.00</p>
+        <p class="summary__count" id="summaryCount">0 transactions</p>
+
+        <!-- Per-category breakdown -->
+        <ul class="summary-list" id="summaryList">
+          <li class="summary-empty" id="summaryEmpty">
+            <p>No data for this period.</p>
+          </li>
+        </ul>
+      </section>
+
       <!-- ---- ADD TRANSACTION CARD ---- -->
       <section class="card card--form" aria-label="Add a new transaction">
         <h2 class="card__title">Add Transaction</h2>
@@ -107,6 +124,19 @@
             <span class="form-error" id="categoryError" aria-live="polite"></span>
           </div>
 
+          <!-- Date -->
+          <div class="form-group">
+            <label class="form-label" for="txDate">Date</label>
+            <input
+              class="form-input"
+              type="date"
+              id="txDate"
+              name="txDate"
+              required
+            />
+            <span class="form-error" id="txDateError" aria-live="polite"></span>
+          </div>
+
           <!-- Custom Category Input (Optional #1) -->
           <div class="form-group" id="customCategoryGroup" hidden>
             <label class="form-label" for="customCategoryInput">New Category Name</label>
@@ -154,6 +184,15 @@
                 <option value="category">Category A–Z</option>
               </select>
             </div>
+          </div>
+
+          <!-- Monthly Filter (Optional #2) -->
+          <div class="month-filter">
+            <label class="form-label" for="monthSelect">View Month</label>
+            <select class="form-select form-select--sm" id="monthSelect" aria-label="Filter by month">
+              <option value="all">All Months</option>
+            </select>
+            <p class="month-total" id="monthTotal" aria-live="polite"></p>
           </div>
 
           <!-- Transaction List -->

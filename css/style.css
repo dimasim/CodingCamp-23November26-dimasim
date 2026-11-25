@@ -413,6 +413,26 @@ select {
   flex-direction: column;
 }
 
+.month-filter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-sm);
+}
+
+.month-filter .form-label {
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+
+.month-total {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-primary);
+  margin-left: auto;
+}
+
 .sort-controls {
   margin-bottom: 0;
 }
@@ -487,6 +507,19 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
+.transaction-item__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.transaction-item__date {
+  font-size: 0.72rem;
+  color: var(--color-text-secondary);
+  opacity: 0.75;
+}
+
 .transaction-item__delete {
   background: transparent;
   border: none;
@@ -556,6 +589,117 @@ select {
 .chart-wrapper.hidden { display: none; }
 .chart-empty.hidden { display: none; }
 
+/* --- 10b. Monthly Summary Card --- */
+.card--summary {
+  margin-bottom: var(--space-lg);
+}
+
+.summary__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.summary__period {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  padding: 2px var(--space-sm);
+  border-radius: 999px;
+}
+
+.summary__total {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-bottom: 2px;
+}
+
+.summary__count {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-md);
+}
+
+.summary-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.summary-empty {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  padding: var(--space-md) 0;
+}
+
+.summary-item {
+  display: grid;
+  grid-template-columns: 10px 7rem 1fr 3rem 5.5rem;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.summary-item__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.summary-item__cat {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--color-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.summary-item__bar-wrap {
+  background: var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+  height: 6px;
+}
+
+.summary-item__bar {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+  min-width: 2px;
+}
+
+.summary-item__pct {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  text-align: right;
+}
+
+.summary-item__amt {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  text-align: right;
+}
+
+/* dark mode adjustments for summary */
+[data-theme="dark"] .summary__period {
+  background: color-mix(in srgb, var(--color-primary) 20%, transparent);
+}
+
+[data-theme="dark"] .summary-item__bar-wrap {
+  background: var(--color-border);
+}
+
 /* --- 11. Footer --- */
 .app-footer {
   background-color: var(--color-surface);
@@ -595,6 +739,16 @@ select {
   .transaction-form > .btn--link,
   .transaction-form > .btn--full {
     grid-column: 1 / -1;
+  }
+}
+
+/* On small screens: summary-item collapses columns */
+@media (max-width: 30rem) {
+  .summary-item {
+    grid-template-columns: 10px 1fr 2rem 4.5rem;
+  }
+  .summary-item__bar-wrap {
+    display: none;
   }
 }
 
