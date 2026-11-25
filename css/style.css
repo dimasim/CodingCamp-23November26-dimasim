@@ -339,20 +339,23 @@ select {
 }
 
 .budget-setter__toggle {
+  display: inline-block;
   color: #ffffff;
   font-size: var(--font-size-sm);
   font-weight: 600;
+  font-family: inherit;
   background: rgba(255,255,255,0.15);
-  border: 1px solid rgba(255,255,255,0.4);
+  border: 1px solid rgba(255,255,255,0.5);
   cursor: pointer;
   padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-sm);
   transition: color var(--transition), background var(--transition), border-color var(--transition);
+  text-decoration: none;
 }
 .budget-setter__toggle:hover {
   color: #fff;
   background: rgba(255,255,255,0.25);
-  border-color: rgba(255,255,255,0.7);
+  border-color: rgba(255,255,255,0.8);
 }
 .budget-setter__toggle:focus-visible {
   outline: 2px solid #fff;
