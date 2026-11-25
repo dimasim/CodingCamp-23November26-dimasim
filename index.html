@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Track daily expenses, view total spending, and visualize spending by category." />
+  <title>Expense &amp; Budget Visualizer</title>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+
+  <!-- App Stylesheet -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ======================================================
+       HEADER
+  ====================================================== -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-inner">
+        <h1 class="app-title">
+          <span class="app-title__icon" aria-hidden="true">💰</span>
+          Expense &amp; Budget Visualizer
+        </h1>
+
+        <!-- Dark/Light Mode Toggle (Optional #5) -->
+        <button
+          class="theme-toggle"
+          id="themeToggle"
+          aria-label="Toggle dark/light mode"
+          title="Toggle dark/light mode"
+        >
+          <span class="theme-toggle__icon" id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================
+       MAIN CONTENT
+  ====================================================== -->
+  <main class="app-main">
+    <div class="container">
+
+      <!-- ---- TOTAL BALANCE CARD ---- -->
+      <section class="card card--balance" aria-label="Total balance summary">
+        <p class="balance__label">TOTAL BALANCE</p>
+        <p class="balance__amount" id="totalBalance">$0.00</p>
+
+        <!-- Budget Limit Warning (Optional #4 placeholder) -->
+        <p class="balance__warning" id="budgetWarning" aria-live="polite" hidden></p>
+      </section>
+
+      <!-- ---- ADD TRANSACTION CARD ---- -->
+      <section class="card card--form" aria-label="Add a new transaction">
+        <h2 class="card__title">Add Transaction</h2>
+
+        <form class="transaction-form" id="transactionForm" novalidate>
+
+          <!-- Item Name -->
+          <div class="form-group">
+            <label class="form-label" for="itemName">Item Name</label>
+            <input
+              class="form-input"
+              type="text"
+              id="itemName"
+              name="itemName"
+              placeholder="e.g. Cilok, Shopping"
+              autocomplete="off"
+              required
+            />
+            <span class="form-error" id="itemNameError" aria-live="polite"></span>
+          </div>
+
+          <!-- Amount -->
+          <div class="form-group">
+            <label class="form-label" for="amount">Amount ($)</label>
+            <input
+              class="form-input"
+              type="number"
+              id="amount"
+              name="amount"
+              placeholder="e.g. 14.94"
+              min="0.01"
+              step="0.01"
+              required
+            />
+            <span class="form-error" id="amountError" aria-live="polite"></span>
+          </div>
+
+          <!-- Category -->
+          <div class="form-group">
+            <label class="form-label" for="category">Category</label>
+            <div class="select-wrapper">
+              <select class="form-select" id="category" name="category" required>
+                <option value="" disabled selected>Select a category</option>
+                <option value="Food">Food</option>
+                <option value="Transport">Transport</option>
+                <option value="Fun">Fun</option>
+              </select>
+            </div>
+            <span class="form-error" id="categoryError" aria-live="polite"></span>
+          </div>
+
+          <!-- Custom Category Input (Optional #1) -->
+          <div class="form-group" id="customCategoryGroup" hidden>
+            <label class="form-label" for="customCategoryInput">New Category Name</label>
+            <div class="custom-category-row">
+              <input
+                class="form-input"
+                type="text"
+                id="customCategoryInput"
+                placeholder="e.g. Health, Travel"
+                autocomplete="off"
+              />
+              <button type="button" class="btn btn--secondary" id="addCategoryBtn">Add</button>
+            </div>
+            <span class="form-error" id="customCategoryError" aria-live="polite"></span>
+          </div>
+
+          <!-- Toggle Custom Category (Optional #1) -->
+          <button type="button" class="btn--link" id="toggleCustomCategory">
+            + Add custom category
+          </button>
+
+          <!-- Submit -->
+          <button type="submit" class="btn btn--primary btn--full" id="addTransactionBtn">
+            Add Transaction
+          </button>
+
+        </form>
+      </section>
+
+      <!-- ---- BOTTOM SECTION: Transactions + Chart ---- -->
+      <div class="bottom-grid">
+
+        <!-- LEFT: Transaction History -->
+        <section class="card card--transactions" aria-label="Transaction history">
+          <div class="card__header">
+            <h2 class="card__title">Transactions</h2>
+
+            <!-- Sort Controls (Optional #3) -->
+            <div class="sort-controls" id="sortControls">
+              <label class="form-label visually-hidden" for="sortSelect">Sort by</label>
+              <select class="form-select form-select--sm" id="sortSelect" aria-label="Sort transactions">
+                <option value="default">Latest First</option>
+                <option value="amount-asc">Amount: Low → High</option>
+                <option value="amount-desc">Amount: High → Low</option>
+                <option value="category">Category A–Z</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Transaction List -->
+          <ul class="transaction-list" id="transactionList" aria-label="List of transactions">
+            <!-- Empty state shown when no transactions -->
+            <li class="transaction-list__empty" id="emptyState">
+              <span aria-hidden="true">📭</span>
+              <p>No transactions yet. Add one above!</p>
+            </li>
+          </ul>
+        </section>
+
+        <!-- RIGHT: Pie Chart -->
+        <section class="card card--chart" aria-label="Spending by category chart">
+          <h2 class="card__title">Spending by Category</h2>
+
+          <!-- Chart Canvas -->
+          <div class="chart-wrapper" id="chartWrapper">
+            <canvas id="spendingChart" role="img" aria-label="Pie chart of spending by category"></canvas>
+          </div>
+
+          <!-- Empty Chart State -->
+          <div class="chart-empty" id="chartEmpty" aria-live="polite">
+            <span aria-hidden="true">📊</span>
+            <p>Add transactions to see your spending breakdown.</p>
+          </div>
+        </section>
+
+      </div>
+      <!-- /.bottom-grid -->
+
+    </div>
+    <!-- /.container -->
+  </main>
+
+  <!-- ======================================================
+       FOOTER
+  ====================================================== -->
+  <footer class="app-footer">
+    <div class="container">
+      <p class="footer__text">Expense &amp; Budget Visualizer &mdash; Built with Vanilla JS &amp; Chart.js</p>
+    </div>
+  </footer>
+
+  <!-- App Script -->
+  <script src="js/app.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,66 @@
+/* ============================================================
+   Expense & Budget Visualizer — style.css
+   Structure:
+   1. CSS Variables (Theme)
+   2. Reset & Base
+   3. Layout & Grid
+   4. Header
+   5. Cards
+   6. Balance Display
+   7. Form & Inputs
+   8. Transaction List & Items
+   9. Category Badges
+   10. Chart Section
+   11. Utility Classes
+   12. Responsive Breakpoints
+   ============================================================ */
+
+/* --- 1. CSS Variables (Theme) --- */
+:root {
+  /* Colors */
+  --color-bg: #f0f2f5;
+  --color-surface: #ffffff;
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-danger: #ef4444;
+  --color-danger-hover: #dc2626;
+  --color-text-primary: #111827;
+  --color-text-secondary: #6b7280;
+  --color-border: #e5e7eb;
+
+  /* Category Badge Colors */
+  --color-food: #f59e0b;
+  --color-transport: #3b82f6;
+  --color-fun: #ec4899;
+  --color-other: #10b981;
+
+  /* Spacing */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+
+  /* Radius */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+  /* Typography */
+  --font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-size-base: 1rem;
+  --font-size-sm: 0.875rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
+
+  /* Transitions */
+  --transition: 0.2s ease;
+}
+
+/* --- 2. Reset & Base --- */
+/* Placeholder — styles akan diisi di Part 2 */
