@@ -235,6 +235,21 @@ select {
   background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
   color: #ffffff;
   padding-block: var(--space-xl);
+  transition: box-shadow 0.4s ease, outline 0.4s ease;
+}
+
+/* Budget-state glow on balance card */
+.card--balance[data-budget-status="warning"] {
+  box-shadow: 0 0 0 3px #f59e0b, var(--shadow-md);
+}
+.card--balance[data-budget-status="danger"] {
+  box-shadow: 0 0 0 3px #ef4444, var(--shadow-md);
+  animation: danger-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes danger-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px #ef4444, var(--shadow-md); }
+  50%       { box-shadow: 0 0 0 7px rgba(239,68,68,0.25), var(--shadow-md); }
 }
 
 .balance__label {
@@ -252,11 +267,164 @@ select {
   font-variant-numeric: tabular-nums;
 }
 
-.balance__warning {
+/* --- 6b. Budget UI --- */
+
+/* Progress bar */
+.budget-progress {
+  margin-top: var(--space-md);
+  padding-inline: var(--space-lg);
+}
+
+.budget-progress[hidden] { display: none; }
+
+.budget-progress__track {
+  width: 100%;
+  height: 8px;
+  background: rgba(255,255,255,0.25);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.budget-progress__fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s cubic-bezier(0.4,0,0.2,1), background-color 0.4s ease;
+  background: #34d399; /* safe — green */
+}
+.budget-progress__fill[data-status="warning"] {
+  background: #fbbf24; /* amber */
+}
+.budget-progress__fill[data-status="danger"] {
+  background: #f87171; /* red */
+  animation: bar-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes bar-pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.6; }
+}
+
+.budget-progress__labels {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--space-xs);
+  font-size: 0.72rem;
+  opacity: 0.85;
+}
+
+.budget-progress__pct {
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+}
+
+/* Status badge */
+.budget-status {
   margin-top: var(--space-sm);
   font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: #fecaca;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.budget-status[hidden] { display: none; }
+
+.budget-status[data-status="safe"]    { color: #a7f3d0; }
+.budget-status[data-status="warning"] { color: #fde68a; }
+.budget-status[data-status="danger"]  { color: #fca5a5; }
+
+/* Budget setter */
+.budget-setter {
+  margin-top: var(--space-md);
+}
+
+.budget-setter__toggle {
+  color: rgba(255,255,255,0.75);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  transition: color var(--transition), background var(--transition);
+}
+.budget-setter__toggle:hover {
+  color: #fff;
+  background: rgba(255,255,255,0.12);
+}
+.budget-setter__toggle:focus-visible {
+  outline: 2px solid rgba(255,255,255,0.7);
+  outline-offset: 2px;
+}
+
+.budget-setter__panel {
+  margin-top: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: rgba(0,0,0,0.18);
+  border-radius: var(--radius-md);
+  animation: slide-down 0.18s ease;
+}
+.budget-setter__panel[hidden] { display: none; }
+
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.budget-setter__row {
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Small input variant for budget panel */
+.form-input--sm {
+  flex: 1;
+  min-width: 6rem;
+  padding: 0.4rem 0.65rem;
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+}
+.form-input--sm::placeholder { color: rgba(255,255,255,0.5); }
+.form-input--sm:focus {
+  outline: none;
+  border-color: rgba(255,255,255,0.7);
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.2);
+}
+.form-input--sm.invalid {
+  border-color: #fca5a5;
+}
+
+/* Small button variants */
+.btn--sm {
+  padding: 0.4rem 0.9rem;
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-sm);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: rgba(255,255,255,0.75);
+  border: 1px solid rgba(255,255,255,0.35);
+}
+.btn--ghost:hover {
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  border-color: rgba(255,255,255,0.6);
+}
+.btn--ghost:focus-visible {
+  outline: 2px solid rgba(255,255,255,0.7);
+  outline-offset: 2px;
+}
+
+/* Budget error text inside panel (white tint) */
+.budget-setter__panel .form-error {
+  color: #fca5a5;
+  margin-top: var(--space-xs);
+  display: block;
 }
 
 /* --- 7. Form & Inputs --- */
@@ -518,6 +686,30 @@ select {
   font-size: 0.72rem;
   color: var(--color-text-secondary);
   opacity: 0.75;
+}
+
+/* Over-budget transaction highlight */
+.transaction-item--over-limit {
+  background: color-mix(in srgb, var(--color-danger) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.transaction-item--over-limit .transaction-item__amount {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.over-limit-badge {
+  color: var(--color-danger);
+  font-size: 0.85rem;
+  margin-left: var(--space-xs);
+  cursor: help;
+}
+
+[data-theme="dark"] .transaction-item--over-limit {
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+  border-color: color-mix(in srgb, var(--color-danger) 45%, transparent);
 }
 
 .transaction-item__delete {

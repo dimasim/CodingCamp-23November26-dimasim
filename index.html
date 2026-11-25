@@ -52,8 +52,44 @@
         <p class="balance__label">TOTAL BALANCE</p>
         <p class="balance__amount" id="totalBalance">$0.00</p>
 
-        <!-- Budget Limit Warning (Optional #4 placeholder) -->
-        <p class="balance__warning" id="budgetWarning" aria-live="polite" hidden></p>
+        <!-- Budget Progress Bar -->
+        <div class="budget-progress" id="budgetProgress" hidden>
+          <div class="budget-progress__track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="budgetProgressBar" aria-label="Budget usage">
+            <div class="budget-progress__fill" id="budgetProgressFill"></div>
+          </div>
+          <div class="budget-progress__labels">
+            <span class="budget-progress__used" id="budgetUsedLabel">$0.00 used</span>
+            <span class="budget-progress__pct" id="budgetPctLabel">0%</span>
+            <span class="budget-progress__limit" id="budgetLimitLabel">of $0.00</span>
+          </div>
+        </div>
+
+        <!-- Budget Status Badge -->
+        <p class="budget-status" id="budgetStatus" aria-live="polite" hidden></p>
+
+        <!-- Budget Setter (collapsed by default, expands inline) -->
+        <div class="budget-setter">
+          <button type="button" class="btn--link budget-setter__toggle" id="budgetToggle" aria-expanded="false" aria-controls="budgetPanel">
+            <span id="budgetToggleLabel">⚙ Set budget limit</span>
+          </button>
+          <div class="budget-setter__panel" id="budgetPanel" hidden>
+            <div class="budget-setter__row">
+              <label class="form-label visually-hidden" for="budgetInput">Budget limit ($)</label>
+              <input
+                class="form-input form-input--sm"
+                type="number"
+                id="budgetInput"
+                placeholder="e.g. 500"
+                min="0.01"
+                step="0.01"
+                aria-label="Budget limit in dollars"
+              />
+              <button type="button" class="btn btn--primary btn--sm" id="budgetSetBtn">Set</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="budgetClearBtn">Clear</button>
+            </div>
+            <span class="form-error" id="budgetInputError" aria-live="polite"></span>
+          </div>
+        </div>
       </section>
 
       <!-- ---- MONTHLY SUMMARY CARD (Optional #2) ---- -->

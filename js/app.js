@@ -33,6 +33,7 @@ const state = {
   theme: 'light',
   sortOrder: 'default',
   activeMonth: 'all', // format: 'YYYY-MM' atau 'all'
+  budgetLimit: 0,     // 0 means no limit set
 };
 
 /* ============================================================
@@ -44,6 +45,7 @@ const LS_KEYS = {
   CATEGORIES:   'ebv_categories',
   THEME:        'ebv_theme',
   MONTH:        'ebv_active_month',
+  BUDGET:       'ebv_budget_limit',
 };
 
 function saveTransactions() {
@@ -62,6 +64,10 @@ function saveMonth() {
   localStorage.setItem(LS_KEYS.MONTH, state.activeMonth);
 }
 
+function saveBudget() {
+  localStorage.setItem(LS_KEYS.BUDGET, String(state.budgetLimit));
+}
+
 function loadFromStorage() {
   try {
     const txRaw = localStorage.getItem(LS_KEYS.TRANSACTIONS);
@@ -75,6 +81,9 @@ function loadFromStorage() {
 
     const month = localStorage.getItem(LS_KEYS.MONTH);
     if (month) state.activeMonth = month;
+
+    const budget = localStorage.getItem(LS_KEYS.BUDGET);
+    if (budget !== null) state.budgetLimit = parseFloat(budget) || 0;
   } catch (err) {
     console.error('Failed to load from localStorage:', err);
   }
@@ -250,6 +259,87 @@ function renderBalance() {
 }
 
 /* ============================================================
+   6b. UI RENDERING — BUDGET
+   ============================================================ */
+
+/**
+ * Budget states based on % of limit used:
+ *   < 80%  → safe   (green)
+ *   80–99% → warning (amber)
+ *   100%+  → danger  (red, pulsing)
+ */
+function getBudgetStatus(pct) {
+  if (pct >= 100) return 'danger';
+  if (pct >= 80)  return 'warning';
+  return 'safe';
+}
+
+function renderBudgetUI() {
+  const progressEl  = document.getElementById('budgetProgress');
+  const fillEl      = document.getElementById('budgetProgressFill');
+  const barEl       = document.getElementById('budgetProgressBar');
+  const usedLabelEl = document.getElementById('budgetUsedLabel');
+  const pctLabelEl  = document.getElementById('budgetPctLabel');
+  const limitLabelEl= document.getElementById('budgetLimitLabel');
+  const statusEl    = document.getElementById('budgetStatus');
+  const toggleLabel = document.getElementById('budgetToggleLabel');
+  const balanceCard = document.querySelector('.card--balance');
+
+  const total = state.transactions.reduce((sum, tx) => sum + tx.amount, 0);
+
+  // No budget set — hide progress, clear card state
+  if (state.budgetLimit <= 0) {
+    progressEl.hidden = true;
+    statusEl.hidden   = true;
+    toggleLabel.textContent = '⚙ Set budget limit';
+    balanceCard.dataset.budgetStatus = '';
+    return;
+  }
+
+  // Budget is set — show progress
+  progressEl.hidden = false;
+
+  const pct    = Math.min((total / state.budgetLimit) * 100, 999); // cap display at 999%
+  const rawPct = (total / state.budgetLimit) * 100;                // uncapped for status
+  const status = getBudgetStatus(rawPct);
+  const fillPct = Math.min(pct, 100);                               // bar never overflows
+
+  // Progress bar fill
+  fillEl.style.width = `${fillPct}%`;
+  fillEl.dataset.status = status;
+
+  // ARIA
+  barEl.setAttribute('aria-valuenow', Math.round(rawPct));
+
+  // Labels
+  usedLabelEl.textContent  = `${formatCurrency(total)} used`;
+  pctLabelEl.textContent   = `${rawPct.toFixed(1)}%`;
+  limitLabelEl.textContent = `of ${formatCurrency(state.budgetLimit)}`;
+
+  // Status badge
+  statusEl.hidden = false;
+  if (status === 'danger') {
+    const over = total - state.budgetLimit;
+    statusEl.textContent       = `🚨 Over budget by ${formatCurrency(over)}!`;
+    statusEl.dataset.status    = 'danger';
+  } else if (status === 'warning') {
+    const remaining = state.budgetLimit - total;
+    statusEl.textContent       = `⚠️ Only ${formatCurrency(remaining)} left`;
+    statusEl.dataset.status    = 'warning';
+  } else {
+    const remaining = state.budgetLimit - total;
+    statusEl.textContent       = `✅ ${formatCurrency(remaining)} remaining`;
+    statusEl.dataset.status    = 'safe';
+  }
+
+  // Card-level glow/border via data attribute
+  balanceCard.dataset.budgetStatus = status;
+
+  // Update toggle label to show current limit
+  toggleLabel.textContent = `⚙ Budget: ${formatCurrency(state.budgetLimit)}`;
+}
+
+/* ============================================================
    7. UI RENDERING — TRANSACTION LIST
    ============================================================ */
 
@@ -327,9 +417,10 @@ function getSortedTransactions() {
   }
 }
 
-function createTransactionElement(tx) {
+function createTransactionElement(tx, isOverLimit = false) {
   const li = document.createElement('li');
   li.className = 'transaction-item';
+  if (isOverLimit) li.classList.add('transaction-item--over-limit');
   li.dataset.id = tx.id;
 
   const badgeClass = getCategoryClass(tx.category);
@@ -340,12 +431,16 @@ function createTransactionElement(tx) {
   const txDate = new Date(tx.date);
   const dateLabel = txDate.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
 
+  const overLimitBadge = isOverLimit
+    ? `<span class="over-limit-badge" aria-label="Exceeds budget limit" title="Contributes to exceeding budget">⚠</span>`
+    : '';
+
   li.innerHTML = `
     <span class="category-badge category-badge--${badgeClass}"${badgeStyle} aria-label="${escapeHtml(tx.category)}">
       ${escapeHtml(tx.category)}
     </span>
     <div class="transaction-item__info">
-      <p class="transaction-item__name" title="${escapeHtml(tx.name)}">${escapeHtml(tx.name)}</p>
+      <p class="transaction-item__name" title="${escapeHtml(tx.name)}">${escapeHtml(tx.name)} ${overLimitBadge}</p>
       <p class="transaction-item__meta">
         <span class="transaction-item__amount">${formatCurrency(tx.amount)}</span>
         <span class="transaction-item__date">${dateLabel}</span>
@@ -360,10 +455,34 @@ function createTransactionElement(tx) {
   return li;
 }
 
+/**
+ * Hitung ID transaksi yang "menabrak" budget: urutkan by date asc,
+ * running total; transaksi yang membuat total melewati limit
+ * (dan semua setelahnya) dianggap over-limit.
+ * @returns {Set<string>}
+ */
+function getOverLimitIds() {
+  const overIds = new Set();
+  if (state.budgetLimit <= 0) return overIds;
+
+  const chronological = [...state.transactions].sort(
+    (a, b) => new Date(a.date) - new Date(b.date)
+  );
+
+  let running = 0;
+  chronological.forEach((tx) => {
+    running += tx.amount;
+    if (running > state.budgetLimit) overIds.add(tx.id);
+  });
+
+  return overIds;
+}
+
 function renderTransactionList() {
   const listEl  = document.getElementById('transactionList');
   const emptyEl = document.getElementById('emptyState');
   const sorted  = getSortedTransactions();
+  const overIds = getOverLimitIds();
 
   // Hapus semua transaction item (bukan emptyState)
   listEl.querySelectorAll('.transaction-item').forEach((el) => el.remove());
@@ -376,7 +495,9 @@ function renderTransactionList() {
   emptyEl.hidden = true;
 
   const fragment = document.createDocumentFragment();
-  sorted.forEach((tx) => fragment.appendChild(createTransactionElement(tx)));
+  sorted.forEach((tx) =>
+    fragment.appendChild(createTransactionElement(tx, overIds.has(tx.id)))
+  );
   listEl.appendChild(fragment);
 }
 
@@ -487,6 +608,7 @@ function renderChart() {
 
 function refreshUI() {
   renderBalance();
+  renderBudgetUI();    // budget progress + status badge
   renderMonthSelect();   // rebuild month dropdown
   renderMonthTotal();    // show total under dropdown
   renderTransactionList();
@@ -713,8 +835,69 @@ function attachEventListeners() {
     }
   });
 
-  // Clear inline errors on input
-  ['itemName', 'amount', 'category', 'txDate'].forEach((id) => {
+  // Budget: toggle panel
+  document.getElementById('budgetToggle').addEventListener('click', () => {
+    const panel     = document.getElementById('budgetPanel');
+    const toggleBtn = document.getElementById('budgetToggle');
+    const isHidden  = panel.hidden;
+    panel.hidden    = !isHidden;
+    toggleBtn.setAttribute('aria-expanded', String(isHidden));
+
+    // Pre-fill input with current limit when opening
+    if (isHidden && state.budgetLimit > 0) {
+      document.getElementById('budgetInput').value = state.budgetLimit;
+    }
+    if (isHidden) {
+      // Focus input when panel opens for keyboard users
+      setTimeout(() => document.getElementById('budgetInput').focus(), 50);
+    }
+  });
+
+  // Budget: Set button
+  document.getElementById('budgetSetBtn').addEventListener('click', () => {
+    const input   = document.getElementById('budgetInput');
+    const errorEl = document.getElementById('budgetInputError');
+    const val     = parseFloat(input.value);
+
+    if (!input.value.trim() || isNaN(val) || val <= 0) {
+      errorEl.textContent = 'Enter a valid limit greater than $0.';
+      input.classList.add('invalid');
+      return;
+    }
+
+    errorEl.textContent = '';
+    input.classList.remove('invalid');
+    state.budgetLimit = val;
+    saveBudget();
+
+    // Close panel
+    document.getElementById('budgetPanel').hidden = true;
+    document.getElementById('budgetToggle').setAttribute('aria-expanded', 'false');
+
+    renderBudgetUI();
+    renderTransactionList(); // re-render to update over-limit highlights
+  });
+
+  // Budget: Clear button
+  document.getElementById('budgetClearBtn').addEventListener('click', () => {
+    state.budgetLimit = 0;
+    saveBudget();
+
+    document.getElementById('budgetInput').value = '';
+    document.getElementById('budgetInputError').textContent = '';
+    document.getElementById('budgetInput').classList.remove('invalid');
+    document.getElementById('budgetPanel').hidden = true;
+    document.getElementById('budgetToggle').setAttribute('aria-expanded', 'false');
+
+    renderBudgetUI();
+    renderTransactionList();
+  });
+
+  // Budget: clear error on input change
+  document.getElementById('budgetInput').addEventListener('input', () => {
+    document.getElementById('budgetInput').classList.remove('invalid');
+    document.getElementById('budgetInputError').textContent = '';
+  });
     const el = document.getElementById(id);
     el.addEventListener('input', () => {
       el.classList.remove('invalid');
@@ -731,6 +914,10 @@ function init() {
   renderCategorySelect();
   // Set date input default to today
   document.getElementById('txDate').value = getTodayValue();
+  // Pre-fill budget input if limit was persisted
+  if (state.budgetLimit > 0) {
+    document.getElementById('budgetInput').value = state.budgetLimit;
+  }
   refreshUI();
   attachEventListeners();
 }
