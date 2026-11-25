@@ -302,12 +302,141 @@ function renderTransactionList() {
 }
 
 /* ============================================================
-   8. CHART.JS INTEGRATION — stub (implemented in Part 4)
+   8. CHART.JS INTEGRATION
    ============================================================ */
 
-/** Placeholder — will be replaced in Part 4. */
+/**
+ * Chart.js instance — kept in module scope so we can destroy
+ * and re-create it whenever transactions change.
+ * @type {import('chart.js').Chart|null}
+ */
+let chartInstance = null;
+
+/**
+ * Aggregate transaction amounts by category.
+ * @returns {{ labels: string[], data: number[], colors: string[] }}
+ */
+function getChartData() {
+  /** @type {Record<string, number>} */
+  const totals = {};
+
+  state.transactions.forEach(({ category, amount }) => {
+    totals[category] = (totals[category] ?? 0) + amount;
+  });
+
+  const labels = Object.keys(totals);
+  const data   = labels.map((l) => totals[l]);
+
+  // Map each label to a colour; custom categories fall back to a generated hue
+  const palette = {
+    Food:      '#f59e0b',
+    Transport: '#3b82f6',
+    Fun:       '#ec4899',
+  };
+
+  const colors = labels.map((label, i) => {
+    if (palette[label]) return palette[label];
+    // Generate a visually distinct hue for custom categories
+    const hue = (i * 67 + 150) % 360;
+    return `hsl(${hue}, 65%, 55%)`;
+  });
+
+  return { labels, data, colors };
+}
+
+/**
+ * Resolve chart text colour from current theme for readability.
+ * @returns {string}
+ */
+function getChartTextColor() {
+  return state.theme === 'dark' ? '#f1f5f9' : '#374151';
+}
+
+/**
+ * Render or re-render the pie chart.
+ * - Shows canvas + hides empty state when data exists.
+ * - Hides canvas + shows empty state when no transactions.
+ */
 function renderChart() {
-  // No-op until Part 4
+  const wrapperEl  = document.getElementById('chartWrapper');
+  const emptyEl    = document.getElementById('chartEmpty');
+  const canvasEl   = document.getElementById('spendingChart');
+
+  // Guard: Chart.js may not be loaded yet (CDN with defer)
+  if (typeof Chart === 'undefined') return;
+
+  if (state.transactions.length === 0) {
+    // Show empty state, hide chart
+    wrapperEl.classList.add('hidden');
+    emptyEl.classList.remove('hidden');
+
+    if (chartInstance) {
+      chartInstance.destroy();
+      chartInstance = null;
+    }
+    return;
+  }
+
+  // Show chart, hide empty state
+  wrapperEl.classList.remove('hidden');
+  emptyEl.classList.add('hidden');
+
+  const { labels, data, colors } = getChartData();
+  const textColor = getChartTextColor();
+
+  // If a chart already exists, update its data in-place (smooth animation)
+  if (chartInstance) {
+    chartInstance.data.labels                        = labels;
+    chartInstance.data.datasets[0].data             = data;
+    chartInstance.data.datasets[0].backgroundColor  = colors;
+    chartInstance.options.plugins.legend.labels.color = textColor;
+    chartInstance.update();
+    return;
+  }
+
+  // Create a fresh chart
+  chartInstance = new Chart(canvasEl, {
+    type: 'pie',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        backgroundColor:  colors,
+        borderColor:      'transparent',
+        borderWidth:      2,
+        hoverOffset:      8,
+      }],
+    },
+    options: {
+      responsive:          true,
+      maintainAspectRatio: true,
+      animation: {
+        duration: 400,
+        easing:   'easeInOutQuart',
+      },
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            color:      textColor,
+            padding:    16,
+            font:       { size: 13, family: "'Segoe UI', system-ui, sans-serif" },
+            usePointStyle: true,
+            pointStyleWidth: 10,
+          },
+        },
+        tooltip: {
+          callbacks: {
+            label(ctx) {
+              const total   = ctx.dataset.data.reduce((s, v) => s + v, 0);
+              const pct     = total > 0 ? ((ctx.parsed / total) * 100).toFixed(1) : 0;
+              return ` ${ctx.label}: ${formatCurrency(ctx.parsed)} (${pct}%)`;
+            },
+          },
+        },
+      },
+    },
+  });
 }
 
 /* ============================================================
@@ -398,6 +527,12 @@ function applyTheme() {
   document.body.dataset.theme = state.theme;
   const icon = document.getElementById('themeIcon');
   if (icon) icon.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+
+  // Re-apply chart text colours when theme changes
+  if (chartInstance) {
+    chartInstance.options.plugins.legend.labels.color = getChartTextColor();
+    chartInstance.update();
+  }
 }
 
 /** Toggle between dark and light, persist, and re-apply. */
