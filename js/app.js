@@ -100,8 +100,46 @@ const CATEGORY_COLORS = {
   Fun:       '#ec4899',
 };
 
-/** Hue seed untuk custom category — increment setiap kali ada kategori baru */
-let _customHueSeed = 0;
+/** Hue kategori default (derajat) — dipakai untuk menghindari warna mirip */
+const DEFAULT_HUES = [38, 217, 330];
+
+/** Hue yang sudah terpakai custom category — jaga agar tidak tabrakan */
+let _customHues = [];
+
+/**
+ * Jarak melingkar antar dua hue (0-180).
+ * @param {number} a
+ * @param {number} b
+ * @returns {number}
+ */
+function hueDistance(a, b) {
+  const d = Math.abs(a - b) % 360;
+  return Math.min(d, 360 - d);
+}
+
+/**
+ * Cari hue yang berjarak >= 40 derajat dari semua hue yang sudah dipakai.
+ * Deterministik: hasil sama untuk urutan kategori yang sama (aman antar reload).
+ * @param {number[]} usedHues
+ * @returns {number}
+ */
+function pickDistinctHue(usedHues) {
+  for (let h = 0; h < 360; h += 5) {
+    if (usedHues.every((u) => hueDistance(h, u) >= 40)) return h;
+  }
+  return 80; // fallback
+}
+
+/**
+ * Assign warna custom category — selalu beda jelas dari default & sesama custom.
+ * @param {string} category
+ */
+function assignCustomColor(category) {
+  const hue = pickDistinctHue([...DEFAULT_HUES, ..._customHues]);
+  _customHues.push(hue);
+  // Lightness 45% agar teks putih di badge tetap terbaca
+  CATEGORY_COLORS[category] = `hsl(${hue}, 65%, 45%)`;
+}
 
 /**
  * Pre-seed warna untuk custom categories yang sudah ada di state
@@ -109,24 +147,18 @@ let _customHueSeed = 0;
  */
 function seedCategoryColors() {
   state.categories.forEach((cat) => {
-    if (!CATEGORY_COLORS[cat]) {
-      const hue = (_customHueSeed * 67 + 200) % 360;
-      _customHueSeed++;
-      CATEGORY_COLORS[cat] = `hsl(${hue}, 65%, 50%)`;
-    }
+    if (!CATEGORY_COLORS[cat]) assignCustomColor(cat);
   });
 }
 
 /**
- * Ambil warna untuk kategori. Custom category dapat warna HSL yang di-cache.
+ * Ambil warna untuk kategori. Custom category dapat warna yang di-cache.
  * @param {string} category
  * @returns {string}
  */
 function getCategoryColor(category) {
   if (CATEGORY_COLORS[category]) return CATEGORY_COLORS[category];
-  const hue = (_customHueSeed * 67 + 200) % 360;
-  _customHueSeed++;
-  CATEGORY_COLORS[category] = `hsl(${hue}, 65%, 50%)`;
+  assignCustomColor(category);
   return CATEGORY_COLORS[category];
 }
 
@@ -399,8 +431,14 @@ function renderMonthTotal() {
   const filtered = getFilteredTransactions();
   const total = filtered.reduce((sum, tx) => sum + tx.amount, 0);
 
+  if (filtered.length === 0) {
+    el.textContent = '';
+    return;
+  }
+
   if (state.activeMonth === 'all') {
-    el.textContent = filtered.length === 0 ? '' : `${filtered.length} tx — ${formatCurrency(total)}`;
+    const count = filtered.length;
+    el.textContent = `${count} ${count === 1 ? 'transaction' : 'transactions'} · ${formatCurrency(total)}`;
   } else {
     el.textContent = `${formatMonthLabel(state.activeMonth)}: ${formatCurrency(total)}`;
   }
